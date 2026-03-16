@@ -776,10 +776,10 @@
 // =============================================================================
 
 // POWER AUTOMATE FLOW URL — paste your HTTP trigger URL here
-const FLOW_URL = 'https://default31c43d4165924671badac4a236adab.14.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/08971eb5f75c4642ba4e46e9256394c9/triggers/manual/paths/invoke?api-version=1';
+const FLOW_URL = 'https://default31c43d4165924671badac4a236adab.14.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/08971eb5f75c4642ba4e46e9256394c9/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=AgEk6PVtu0fjWQMM09s8May01_-MXiHzbIKBQQR5qsQ';
 
 // POWER AUTOMATE CHECKOUT URL — paste your checkout flow URL here (or use same with ?action=checkout)
-const FLOW_CHECKOUT_URL = 'https://default31c43d4165924671badac4a236adab.14.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/e15477d8477d4cd68446dea7df705b47/triggers/manual/paths/invoke?api-version=1';
+const FLOW_CHECKOUT_URL = 'https://default31c43d4165924671badac4a236adab.14.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/e15477d8477d4cd68446dea7df705b47/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=_X912AIG4yj-BqOMJ-2Ud4nGMuidkQAKjrkK5CB5nMY';
 
 // =============================================================================
 // ANDROID SMS GATEWAY (optional — uses tablet SIM card)
@@ -1133,6 +1133,14 @@ async function submitRegistration() {
         '. Purpose: ' + payload.purpose +
         '. Arrival: ' + payload.arrivalTime
       );
+      // Guest SMS — welcome message to visitor's phone
+      if (payload.guestPhone) {
+        sendSmsGateway(
+          payload.guestPhone,
+          'Welcome to DTI! We are delighted to have you at the Design and Technology Institute. ' +
+          payload.hostName + ' has been notified and will be with you shortly. — DTI SignApp'
+        );
+      }
       showSuccessWithStatus(true);
     } else {
       // DEMO MODE — no backend connected
@@ -1146,6 +1154,14 @@ async function submitRegistration() {
         '. Purpose: ' + payload.purpose +
         '. Arrival: ' + payload.arrivalTime
       );
+      // Guest SMS — welcome message to visitor's phone
+      if (payload.guestPhone) {
+        sendSmsGateway(
+          payload.guestPhone,
+          'Welcome to DTI! We are delighted to have you at the Design and Technology Institute. ' +
+          payload.hostName + ' has been notified and will be with you shortly. — DTI SignApp'
+        );
+      }
       showSuccessWithStatus(false);
     }
   } catch (err) {
@@ -1182,9 +1198,9 @@ function showSuccessWithStatus(backendConnected) {
 
   if (backendConnected) {
     const smsLine = SMS_GATEWAY_URL
-      ? ' &amp; <span class="notif-ok">&#10003;</span> SMS sent via tablet SIM.'
-      : ' (Enable SMS Gateway to also send a text via tablet SIM.)';
-    statusEl.innerHTML = '<span class="notif-ok">&#10003;</span> Your host has been notified via Teams &amp; Email.' + smsLine;
+      ? ' &amp; <span class="notif-ok">&#10003;</span> Host SMS sent. <span class="notif-ok">&#10003;</span> Guest welcome SMS sent.'
+      : ' (Enable SMS Gateway to send texts to host &amp; guest via tablet SIM.)';
+    statusEl.innerHTML = '<span class="notif-ok">&#10003;</span> Host notified via Teams &amp; Email.' + smsLine;
   } else {
     statusEl.innerHTML = '<span style="opacity:0.5;">Demo mode — notifications are disabled. Connect Power Automate to enable.</span>';
   }
